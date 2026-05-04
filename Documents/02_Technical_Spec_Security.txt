@@ -1,0 +1,11 @@
+# Document 02: Technical Specification & Security Framework
+Project Name: OmniChange
+
+1. System Architecture
+Hybrid Cloud-GSM Architecture with an Encrypted PostgreSQL ledger.
+
+2. Security & Encryption
+AES-256 standard and SIM-Binding technology.
+
+3. The 'Atomic' Non-Loss Method
+Two-Phase Commit (2PC) ensures 100% reliability. If the network fails, an automatic Rollback occurs.

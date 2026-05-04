@@ -1,0 +1,14 @@
+# Document 01: Executive Business Proposal
+Project Name: OmniChange
+
+1. Project Vision
+To eliminate the national micro-liquidity gap by digitizing 'small change' (, , ) into a secure, universal digital token.
+
+2. The Problem Statement
+The physical lack of $1 and $2 bills leads to Revenue Leakage and Consumer Friction.
+
+3. The Solution
+OmniChange is a Layer-2 digital ledger providing Universal Reach and Instant Settlement.
+
+4. Key Strong-Points
+Simplicity, Interoperability, and Scalability.

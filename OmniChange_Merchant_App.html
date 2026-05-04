@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniChange | Merchant Terminal v2.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #39ff14;
+            --bg-black: #050505;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(0, 243, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-black);
+            color: #fff;
+            font-family: 'Space Grotesk', sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Terminal Layout --- */
+        .sidebar {
+            width: 80px;
+            background: rgba(10, 10, 10, 0.8);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            gap: 30px;
+        }
+
+        .main-terminal {
+            flex: 1;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        /* --- Components --- */
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neon-text {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .amount-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 5rem;
+            text-align: center;
+            margin: 40px 0;
+            color: #fff;
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .num-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 1.5rem;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .num-btn:hover { background: var(--neon-blue); color: #000; box-shadow: 0 0 20px var(--neon-blue); }
+
+        .action-btn {
+            grid-column: span 3;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            border: none;
+            padding: 25px;
+            border-radius: 15px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        /* --- Logic Simulation Overlays --- */
+        .status-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .step-indicator {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .step {
+            width: 15px; height: 15px;
+            border-radius: 50%;
+            background: #333;
+            transition: 0.5s;
+        }
+
+        .step.active { background: var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue); }
+        .step.complete { background: var(--neon-green); box-shadow: 0 0 15px var(--neon-green); }
+
+        .qr-placeholder {
+            width: 200px; height: 200px;
+            background: #fff;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: 800;
+            border-radius: 10px;
+        }
+
+        /* --- Stats/History --- */
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+        }
+
+        .scanline {
+            width: 100%; height: 2px;
+            background: rgba(0, 243, 255, 0.5);
+            position: absolute;
+            top: 0;
+            animation: scan 4s linear infinite;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        @keyframes scan { from { top: 0; } to { top: 100%; } }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <i data-lucide="layout-grid" style="color: var(--neon-blue)"></i>
+        <i data-lucide="users"></i>
+        <i data-lucide="settings"></i>
+        <div style="flex:1"></div>
+        <i data-lucide="log-out"></i>
+    </div>
+
+    <div class="main-terminal">
+        <div class="glass-panel">
+            <div class="scanline"></div>
+            <div class="neon-text">Merchant Terminal [ID: BT-909]</div>
+            
+            <div class="amount-display" id="display">$0.00</div>
+            
+            <div class="numpad">
+                <button class="num-btn" onclick="addNum('1')">1</button>
+                <button class="num-btn" onclick="addNum('2')">2</button>
+                <button class="num-btn" onclick="addNum('3')">3</button>
+                <button class="num-btn" onclick="addNum('4')">4</button>
+                <button class="num-btn" onclick="addNum('5')">5</button>
+                <button class="num-btn" onclick="addNum('6')">6</button>
+                <button class="num-btn" onclick="addNum('7')">7</button>
+                <button class="num-btn" onclick="addNum('8')">8</button>
+                <button class="num-btn" onclick="addNum('9')">9</button>
+                <button class="num-btn" onclick="clearDisplay()">C</button>
+                <button class="num-btn" onclick="addNum('0')">0</button>
+                <button class="num-btn" onclick="addNum('.')">.</button>
+                
+                <button class="action-btn" onclick="initiateChange()">Push Change</button>
+            </div>
+
+            <!-- Simulation Overlay -->
+            <div id="simulation-overlay" class="status-overlay">
+                <div class="step-indicator">
+                    <div id="step-1" class="step"></div>
+                    <div id="step-2" class="step"></div>
+                    <div id="step-3" class="step"></div>
+                </div>
+                <h2 id="status-title" style="margin-bottom: 10px;">Phase 1: Atomic Lock</h2>
+                <p id="status-desc" style="color: var(--neon-blue);">Securing float in merchant ledger...</p>
+                <div id="qr-container" style="display:none;">
+                    <div class="qr-placeholder">QR CODE: [TX-REF-99]</div>
+                    <p style="font-size: 0.8rem; color: #94a3b8;">Customer must scan to initiate Phase 2</p>
+                </div>
+                <button id="cancel-btn" class="num-btn" style="margin-top: 30px; font-size: 1rem;" onclick="resetSim()">Abort Transaction</button>
+            </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:30px;">
+            <div class="glass-panel" style="flex:1">
+                <div class="neon-text" style="font-size: 0.8rem;">Daily Volume</div>
+                <div style="font-size: 2rem; font-weight: 700;">$1,240.50</div>
+                <div style="color: var(--neon-green); font-size: 0.8rem; margin-top: 5px;">▲ 12.5% from yesterday</div>
+                
+                <div style="margin-top: 30px;">
+                    <div class="neon-text" style="font-size: 0.8rem;">Recent Pushes</div>
+                    <div id="history">
+                        <div class="history-item"><span>Ref: #9021</span> <span style="color: var(--neon-green)">$1.20</span></div>
+                        <div class="history-item"><span>Ref: #9020</span> <span style="color: var(--neon-green)">$0.45</span></div>
+                        <div class="history-item"><span>Ref: #9019</span> <span style="color: var(--neon-green)">$2.00</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-panel">
+                <div class="neon-text" style="font-size: 0.8rem;">System Health</div>
+                <div style="display:flex; align-items:center; gap:10px; color: var(--neon-green);">
+                    <i data-lucide="check-circle" style="width:16px"></i>
+                    <span>Atomic 2PC Online</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        let currentAmount = "";
+
+        function addNum(n) {
+            currentAmount += n;
+            document.getElementById('display').innerText = "$" + currentAmount;
+        }
+
+        function clearDisplay() {
+            currentAmount = "";
+            document.getElementById('display').innerText = "$0.00";
+        }
+
+        function initiateChange() {
+            if(!currentAmount || parseFloat(currentAmount) <= 0) return;
+            
+            const overlay = document.getElementById('simulation-overlay');
+            overlay.style.display = 'flex';
+            
+            // Phase 1: Lock
+            document.getElementById('step-1').classList.add('active');
+            
+            setTimeout(() => {
+                document.getElementById('step-1').classList.remove('active');
+                document.getElementById('step-1').classList.add('complete');
+                document.getElementById('step-2').classList.add('active');
+                
+                document.getElementById('status-title').innerText = "Phase 2: Customer Authorization";
+                document.getElementById('status-desc').innerText = "Waiting for customer biometric/PIN via QR...";
+                document.getElementById('qr-container').style.display = 'block';
+                
+                // Simulate Customer Scan
+                setTimeout(() => {
+                    document.getElementById('step-2').classList.remove('active');
+                    document.getElementById('step-2').classList.add('complete');
+                    document.getElementById('step-3').classList.add('active');
+                    
+                    document.getElementById('status-title').innerText = "Commit: Atomic Update";
+                    document.getElementById('status-desc').innerText = "Updating distributed ledgers simultaneously...";
+                    
+                    setTimeout(() => {
+                        document.getElementById('step-3').classList.remove('active');
+                        document.getElementById('step-3').classList.add('complete');
+                        document.getElementById('status-title').innerText = "Transaction Complete";
+                        document.getElementById('status-title').style.color = 'var(--neon-green)';
+                        document.getElementById('status-desc').innerText = "Change successfully pushed to user wallet.";
+                        document.getElementById('qr-container').style.display = 'none';
+                        document.getElementById('cancel-btn').innerText = "Back to Terminal";
+                        
+                        // Add to history
+                        const hist = document.getElementById('history');
+                        hist.innerHTML = `<div class="history-item"><span>Ref: #${Math.floor(Math.random()*9000)+1000}</span> <span style="color: var(--neon-green)">$${currentAmount}</span></div>` + hist.innerHTML;
+                    }, 1500);
+                }, 3000);
+            }, 2000);
+        }
+
+        function resetSim() {
+            const overlay = document.getElementById('simulation-overlay');
+            overlay.style.display = 'none';
+            document.querySelectorAll('.step').forEach(s => s.className = 'step');
+            document.getElementById('status-title').innerText = "Phase 1: Atomic Lock";
+            document.getElementById('status-title').style.color = '#fff';
+            document.getElementById('status-desc').innerText = "Securing float in merchant ledger...";
+            document.getElementById('qr-container').style.display = 'none';
+            document.getElementById('cancel-btn').innerText = "Abort Transaction";
+            clearDisplay();
+        }
+    </script>
+</body>
+</html>

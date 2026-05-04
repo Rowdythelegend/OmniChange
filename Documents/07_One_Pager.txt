@@ -1,0 +1,6 @@
+# Document 07: Pitch Deck Summary (One-Pager)
+Project Name: OmniChange
+
+Opportunity: No digital solution for $0.01 to $5.00.
+Edge: Hardware-agnostic (QR + USSD) and loss-proof.
+Ask: Investment for retail integration and USSD gateway deployment.

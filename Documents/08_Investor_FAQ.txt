@@ -1,0 +1,7 @@
+# Document 08: Investor FAQ (The Stress Test)
+Project Name: OmniChange
+
+Q: Why not use existing Mobile Money?
+A: Our fees are $0.01. Theirs are $0.50+. We are the 'coins' to their 'banknotes'.
+Q: What if the phone is stolen?
+A: Balance is on the ledger, not the phone. Restore via SIM swap.

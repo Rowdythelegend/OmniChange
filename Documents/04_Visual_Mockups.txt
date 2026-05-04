@@ -1,0 +1,12 @@
+# Document 04: Visual Design & Flowchart Reference
+Project Name: OmniChange
+
+1. Smartphone Dashboard Mockup
+Balance Card, Scan QR, Send $, and Activity Feed.
+
+2. USSD Menu Layout (*789#)
+1. Receive Change
+2. Send Change
+3. Pay Bill/Sub
+4. Cash Out
+5. My Balance

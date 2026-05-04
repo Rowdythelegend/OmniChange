@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniChange | Customer Wallet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --accent: #10b981;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* --- Mobile Frame --- */
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 50px;
+            border: 12px solid #334155;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+        }
+
+        .phone-screen {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 60px 25px 25px;
+            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+        }
+
+        /* --- UI Elements --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-img {
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+        }
+
+        .wallet-card {
+            background: linear-gradient(135deg, var(--primary), #4338ca);
+            padding: 30px;
+            border-radius: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallet-card::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .balance-label { font-size: 0.8rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
+        .balance-value { font-size: 2.8rem; font-weight: 800; margin-top: 5px; }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-box {
+            width: 55px; height: 55px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .icon-box:hover { background: var(--primary); transform: translateY(-5px); }
+        .action-label { font-size: 0.65rem; font-weight: 600; color: #94a3b8; }
+
+        .section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+
+        .transaction-list { flex: 1; overflow-y: auto; }
+
+        .txn-item {
+            background: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .txn-icon {
+            width: 40px; height: 40px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .txn-info { flex: 1; }
+        .txn-name { font-weight: 700; font-size: 0.9rem; }
+        .txn-date { font-size: 0.7rem; color: #94a3b8; }
+        .txn-amount { font-weight: 800; font-size: 0.95rem; }
+
+        /* --- Scanner Simulation --- */
+        .scanner-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .scan-window {
+            width: 250px; height: 250px;
+            border: 2px solid var(--primary);
+            border-radius: 30px;
+            position: relative;
+            box-shadow: 0 0 50px rgba(99, 102, 241, 0.5);
+        }
+
+        .scan-line {
+            width: 100%; height: 4px;
+            background: var(--primary);
+            position: absolute;
+            top: 0;
+            animation: scan 2s infinite linear;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+
+        .notification {
+            position: absolute;
+            top: 20px; left: 20px; right: 20px;
+            background: var(--accent);
+            padding: 15px;
+            border-radius: 15px;
+            display: none;
+            animation: slideIn 0.5s forwards;
+            z-index: 200;
+        }
+
+        @keyframes slideIn { from { transform: translateY(-100px); } to { transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="phone-frame">
+        <div class="phone-screen">
+            <div class="header">
+                <div>
+                    <div style="font-size: 0.8rem; color: #94a3b8;">Welcome back,</div>
+                    <div style="font-size: 1.2rem; font-weight: 800;">Ndumiso</div>
+                </div>
+                <img src="https://avatars.githubusercontent.com/u/183934629?v=4" class="profile-img" alt="Profile">
+            </div>
+
+            <div class="wallet-card">
+                <div class="balance-label">Available Tokens</div>
+                <div class="balance-value" id="balance">$42.75</div>
+                <div style="margin-top: 15px; display: flex; gap: 10px;">
+                    <span style="font-size: 0.7rem; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 5px;">Active Proxy</span>
+                    <span style="font-size: 0.7rem; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 5px;">GSM Valid</span>
+                </div>
+            </div>
+
+            <div class="action-grid">
+                <div class="action-item" onclick="openScanner()">
+                    <div class="icon-box"><i data-lucide="qr-code" style="color: var(--primary)"></i></div>
+                    <span class="action-label">SCAN</span>
+                </div>
+                <div class="action-item">
+                    <div class="icon-box"><i data-lucide="send" style="color: #f59e0b"></i></div>
+                    <span class="action-label">SEND</span>
+                </div>
+                <div class="action-item">
+                    <div class="icon-box"><i data-lucide="smartphone" style="color: #ef4444"></i></div>
+                    <span class="action-label">AIRTIME</span>
+                </div>
+                <div class="action-item">
+                    <div class="icon-box"><i data-lucide="tv" style="color: #8b5cf6"></i></div>
+                    <span class="action-label">BILLS</span>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <span>Recent History</span>
+                <span style="font-size: 0.75rem; color: var(--primary); cursor: pointer;">See All</span>
+            </div>
+
+            <div class="transaction-list" id="txn-list">
+                <div class="txn-item">
+                    <div class="txn-icon"><i data-lucide="shopping-cart" style="color: var(--accent); width: 20px;"></i></div>
+                    <div class="txn-info">
+                        <div class="txn-name">Pick n Pay Change</div>
+                        <div class="txn-date">Today, 09:42 AM</div>
+                    </div>
+                    <div class="txn-amount" style="color: var(--accent);">+$1.25</div>
+                </div>
+                <div class="txn-item">
+                    <div class="txn-icon"><i data-lucide="zap" style="color: #f59e0b; width: 20px;"></i></div>
+                    <div class="txn-info">
+                        <div class="txn-name">ZESA Token Pay</div>
+                        <div class="txn-date">Yesterday</div>
+                    </div>
+                    <div class="txn-amount" style="color: #ef4444;">-$5.00</div>
+                </div>
+                <div class="txn-item">
+                    <div class="txn-icon"><i data-lucide="play" style="color: #ef4444; width: 20px;"></i></div>
+                    <div class="txn-info">
+                        <div class="txn-name">Netflix Subscription</div>
+                        <div class="txn-date">2 days ago</div>
+                    </div>
+                    <div class="txn-amount" style="color: #ef4444;">-$0.99</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scanner UI -->
+        <div id="scanner" class="scanner-overlay" onclick="closeScanner()">
+            <h2 style="margin-bottom: 40px; font-family: 'Plus Jakarta Sans'">Scan Merchant QR</h2>
+            <div class="scan-window">
+                <div class="scan-line"></div>
+            </div>
+            <p style="margin-top: 40px; color: #94a3b8; width: 200px; text-align: center;">Align the QR code within the frame to receive change.</p>
+            
+            <!-- Hidden simulation trigger -->
+            <button style="margin-top: 50px; background: var(--primary); border: none; padding: 10px 20px; border-radius: 10px; color: #fff;" onclick="simulateScan(event)">Simulate Successful Scan</button>
+        </div>
+
+        <!-- Notification -->
+        <div id="notif" class="notification">
+            <div style="font-weight: 800; display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="check-circle" style="width: 20px;"></i>
+                TOKENS RECEIVED!
+            </div>
+            <div style="font-size: 0.8rem; margin-top: 5px;">$0.85 has been atomically credited to your wallet.</div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function openScanner() {
+            document.getElementById('scanner').style.display = 'flex';
+        }
+
+        function closeScanner() {
+            document.getElementById('scanner').style.display = 'none';
+        }
+
+        function simulateScan(e) {
+            e.stopPropagation();
+            closeScanner();
+            
+            // Show notification
+            const notif = document.getElementById('notif');
+            notif.style.display = 'block';
+            
+            // Update balance
+            const balanceEl = document.getElementById('balance');
+            balanceEl.innerText = "$43.60";
+            balanceEl.style.color = 'var(--accent)';
+            
+            // Add to list
+            const list = document.getElementById('txn-list');
+            list.innerHTML = `
+                <div class="txn-item" style="animation: slideIn 0.5s forwards">
+                    <div class="txn-icon"><i data-lucide="shopping-cart" style="color: var(--accent); width: 20px;"></i></div>
+                    <div class="txn-info">
+                        <div class="txn-name">New Change Received</div>
+                        <div class="txn-date">Just Now</div>
+                    </div>
+                    <div class="txn-amount" style="color: var(--accent);">+$0.85</div>
+                </div>
+            ` + list.innerHTML;
+            
+            lucide.createIcons();
+
+            setTimeout(() => {
+                notif.style.display = 'none';
+                balanceEl.style.color = '#fff';
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
